@@ -1,0 +1,292 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+        "user": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "object",
+                    "properties": {
+                        "first": {
+                            "type": "string"
+                        },
+                        "last": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "first",
+                        "last"
+                    ]
+                },
+                "email": {
+                    "type": "string"
+                },
+                "tel": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "linkedin": {
+                    "type": "string"
+                },
+                "github": {
+                    "type": "string"
+                },
+                "website": {
+                    "type": "string"
+                },
+                "summary": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "name"
+            ]
+        },
+        "experience": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "duration": {
+                        "type": "object",
+                        "properties": {
+                            "start_date": {
+                                "type": "object",
+                                "properties": {
+                                    "month": {
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7,
+                                            8,
+                                            9,
+                                            10,
+                                            11,
+                                            12
+                                        ]
+                                    },
+                                    "year": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "month",
+                                    "year"
+                                ]
+                            },
+                            "end_date": {
+                                "type": "object",
+                                "properties": {
+                                    "month": {
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7,
+                                            8,
+                                            9,
+                                            10,
+                                            11,
+                                            12
+                                        ]
+                                    },
+                                    "year": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "month",
+                                    "year"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "end_date",
+                            "start_date"
+                        ]
+                    },
+                    "company": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "company",
+                    "description",
+                    "duration",
+                    "location",
+                    "role"
+                ]
+            }
+        },
+        "education": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "duration": {
+                        "type": "object",
+                        "properties": {
+                            "start_date": {
+                                "type": "object",
+                                "properties": {
+                                    "month": {
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7,
+                                            8,
+                                            9,
+                                            10,
+                                            11,
+                                            12
+                                        ]
+                                    },
+                                    "year": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "month",
+                                    "year"
+                                ]
+                            },
+                            "end_date": {
+                                "type": "object",
+                                "properties": {
+                                    "month": {
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5,
+                                            6,
+                                            7,
+                                            8,
+                                            9,
+                                            10,
+                                            11,
+                                            12
+                                        ]
+                                    },
+                                    "year": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "month",
+                                    "year"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "end_date",
+                            "start_date"
+                        ]
+                    },
+                    "university": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "degree": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "degree",
+                    "description",
+                    "duration",
+                    "location",
+                    "university"
+                ]
+            }
+        },
+        "projects": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "project": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "description",
+                    "project"
+                ]
+            }
+        },
+        "skills": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "skills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "category",
+                    "skills"
+                ]
+            }
+        }
+    },
+    "required": [
+        "user",
+        "experience",
+        "education",
+        "projects",
+        "skills"
+    ]
+}

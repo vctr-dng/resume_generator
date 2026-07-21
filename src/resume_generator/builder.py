@@ -1,0 +1,107 @@
+import tempfile
+
+from pathlib import Path
+
+from resume_generator.constants import (
+    DEFAULT_SECTIONS_ORDER,
+    LONG_ENTRY_KEYS,
+    REPLACE_KEY,
+    RESUME_TEMPLATE,
+    SHORT_ENTRY_KEYS,
+)
+from resume_generator.formatting import (
+    ensure_pandoc_available,
+    format_description,
+    format_duration,
+    format_skills,
+    process_value,
+)
+from resume_generator.tex import add_to, create_section
+from resume_generator.utils import validate_json
+
+
+def add_long_entry(tex: str, section: str, entry: dict) -> str:
+    keys = LONG_ENTRY_KEYS[section]
+    args = []
+    for key in keys:
+        match key:
+            case "duration":
+                args.append(format_duration(entry[key]))
+            case "description":
+                args.append(format_description(entry[key]))
+            case _:
+                args.append(entry[key])
+    tex = add_to(tex, f"{section}entry", *args)
+
+    return tex
+
+
+def add_short_entry(tex: str, section: str, entry: dict) -> str:
+    keys = SHORT_ENTRY_KEYS[section]
+    args = []
+    for key in keys:
+        match key:
+            case "description":
+                args.append(format_description(entry[key]))
+            case "skills":
+                args.append(format_skills(entry[key]))
+            case _:
+                args.append(entry[key])
+    tex = add_to(tex, f"{section}entry", *args)
+    return tex
+
+
+def build_user_info(user: dict) -> str:
+    tex = ""
+    for key, value in user.items():
+        match key:
+            case "name":
+                tex = add_to(tex, "setfullname", value["first"], value["last"])
+            case "summary":
+                pass  # TODO
+            case _:
+                tex = add_to(tex, key, process_value(value))
+    return tex
+
+
+def build_section(name: str, entries: list[dict]) -> str:
+    add_entry = add_long_entry if name in LONG_ENTRY_KEYS else add_short_entry
+    tex = ""
+    for entry in entries:
+        tex = add_entry(tex, name, entry)
+    return create_section(name.capitalize(), tex)
+
+
+def build_resume(data: dict) -> dict[str, str]:
+    valid, errors = validate_json(data)
+    if not valid:
+        messages = "\n".join(error.message for error in errors)
+        raise ValueError(f"Resume data failed schema validation:\n{messages}")
+
+    ensure_pandoc_available()
+
+    files = {"user-info.tex": build_user_info(data["user"])}
+
+    sections_tex = ""
+    for section in DEFAULT_SECTIONS_ORDER:
+        if section not in data:
+            continue
+        files[f"{section}.tex"] = build_section(section, data[section])
+        sections_tex = add_to(sections_tex, "input", section)
+
+    files["main.tex"] = RESUME_TEMPLATE.replace(REPLACE_KEY, sections_tex)
+
+    return files
+
+
+def write_resume(data: dict, output_dir: Path | None = None) -> Path:
+    if output_dir is None:
+        resume_dir = Path(tempfile.mkdtemp(prefix="resume-"))
+    else:
+        resume_dir = output_dir
+        resume_dir.mkdir(parents=True, exist_ok=True)
+
+    for name, content in build_resume(data).items():
+        (resume_dir / name).write_text(content)
+
+    return resume_dir

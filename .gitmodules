@@ -1,0 +1,3 @@
+[submodule "configurable_resume"]
+	path = configurable_resume
+	url = ../configurable_resume.git
