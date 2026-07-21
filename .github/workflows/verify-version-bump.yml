@@ -1,0 +1,44 @@
+name: Verify version bump
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  verify-version-bump:
+    if: >-
+      (github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch) ||
+      (github.event_name == 'pull_request' && github.base_ref == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify package version bump
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base_ref="${{ github.event.pull_request.base.sha }}"
+            head_ref="${{ github.event.pull_request.head.sha }}"
+          else
+            base_ref="${{ github.event.before }}"
+            head_ref="${{ github.sha }}"
+          fi
+
+          if git diff --quiet "$base_ref" "$head_ref" -- src/resume_generator; then
+            exit 0
+          fi
+
+          old_version="$(git show "$base_ref:pyproject.toml" | awk -F'"' '/^version = / { print $2; exit }')"
+          new_version="$(awk -F'"' '/^version = / { print $2; exit }' pyproject.toml)"
+          latest_version="$(printf '%s\n%s\n' "$old_version" "$new_version" | sort -V | tail -n1)"
+
+          if [ "$new_version" = "$old_version" ] || [ "$latest_version" != "$new_version" ]; then
+            echo "Changed detected in src/resume_generator"
+            echo "pyproject.toml project.version must be bumped: $old_version -> $new_version"
+            exit 1
+          fi
