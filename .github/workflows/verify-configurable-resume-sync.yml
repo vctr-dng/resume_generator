@@ -1,0 +1,33 @@
+name: Verify configurable resume sync
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-configurable-resume-sync:
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == github.event.repository.default_branch) ||
+      (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Verify packaged configurable resume files
+        run: |
+          set -euo pipefail
+
+          status=0
+
+          diff -u configurable_resume/resume-default-config.tex src/resume_generator/data/configurable_resume/resume-default-config.tex || status=$?
+          diff -u configurable_resume/resume.cls src/resume_generator/data/configurable_resume/resume.cls || status=$?
+
+          if [ "$status" -ne 0 ]; then
+            echo "Packaged configurable resume files are out of sync with versioned configurable-resume submodule."
+            echo "Run scripts/sync-vendor.sh and commit the updated files."
+            exit "$status"
+          fi
