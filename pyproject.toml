@@ -1,12 +1,12 @@
 [project]
 name = "resume-generator"
-version = "0.1.0"
+version = "1.0.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
     { name = "vctr-dng", email = "94930828+vctr-dng@users.noreply.github.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
     "jsonschema>=4.26.0",
     "pypandoc>=1.17",

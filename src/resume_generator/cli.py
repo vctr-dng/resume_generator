@@ -2,19 +2,21 @@ import argparse
 import json
 import os
 import sys
-
 from pathlib import Path
 
 from resume_generator.builder import write_resume
 from resume_generator.compile import compile_pdf
+from resume_generator.jsonc import strip_jsonc
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="resume-generator",
-        description="Generate a LaTeX resume (and PDF) from a JSON file.",
+        description="Generate a LaTeX resume (and PDF) from a JSON or JSONC file.",
     )
-    parser.add_argument("json_file", type=Path, help="path to a resume JSON file")
+    parser.add_argument(
+        "json_file", type=Path, help="path to a resume JSON or JSONC file"
+    )
     parser.add_argument(
         "-o",
         "--output-dir",
@@ -42,8 +44,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: no such file: {args.json_file}", file=sys.stderr)
         return 1
 
+    text = args.json_file.read_text()
+    if args.json_file.suffix.lower() == ".jsonc":
+        text = strip_jsonc(text)
+
     try:
-        data = json.loads(args.json_file.read_text())
+        data = json.loads(text)
     except json.JSONDecodeError as error:
         print(f"error: {args.json_file} is not valid JSON: {error}", file=sys.stderr)
         return 1

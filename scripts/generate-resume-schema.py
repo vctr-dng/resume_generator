@@ -1,9 +1,8 @@
 # %%
 import calendar
-from collections import OrderedDict
 import enum
 import json
-
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, get_args, get_origin
 
@@ -197,6 +196,37 @@ for section in section_schemas.values():
 # Only "name" is mandatory for the user info
 section_schemas["user"]["required"] = ["name"]
 
+# genson can't express unions (object-with-full-date OR object-with-year-only
+# OR the literal string "Current"); hand-patch each generated date node with
+# an explicit oneOf, mirroring the "user" required-key patch above.
+date_oneof = {
+    "oneOf": [
+        {
+            "type": "object",
+            "properties": {
+                "month": {"enum": list(range(1, 13))},
+                "year": {"type": "integer"},
+            },
+            "required": ["month", "year"],
+            "additionalProperties": False,
+        },
+        {
+            "type": "object",
+            "properties": {"year": {"type": "integer"}},
+            "required": ["year"],
+            "additionalProperties": False,
+        },
+        {"const": "Current"},
+    ]
+}
+
+for section_key in ("experience", "education"):
+    duration_props = section_schemas[section_key]["items"]["properties"]["duration"][
+        "properties"
+    ]
+    duration_props["start_date"] = date_oneof
+    duration_props["end_date"] = date_oneof
+
 # Wrap the sections as "properties" of a root object schema. Without this the
 # top-level keys are treated as unknown keywords and validation silently passes.
 resume_schema = {
@@ -205,6 +235,11 @@ resume_schema = {
     "properties": dict(section_schemas),
     "required": list(structures.keys()),
 }
+
+# genson never sees this key (no sample data has it), so it's hand-patched in
+# too: an optional top-level language selector, defaulting to English when
+# absent, that controls how dates are rendered (month names, "Current").
+resume_schema["properties"]["language"] = {"enum": ["en", "fr"]}
 
 # print(json.dumps(resume_schema, indent=4))
 

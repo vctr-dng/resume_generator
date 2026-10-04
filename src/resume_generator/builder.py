@@ -1,16 +1,18 @@
 import tempfile
-
 from pathlib import Path
 
 from resume_generator.constants import (
+    DEFAULT_LANGUAGE,
     DEFAULT_SECTIONS_ORDER,
     LONG_ENTRY_KEYS,
     REPLACE_KEY,
     RESUME_TEMPLATE,
+    SECTION_TITLES,
     SHORT_ENTRY_KEYS,
 )
 from resume_generator.formatting import (
     ensure_pandoc_available,
+    escape_latex,
     format_description,
     format_duration,
     format_skills,
@@ -20,23 +22,27 @@ from resume_generator.tex import add_to, create_section
 from resume_generator.utils import validate_json
 
 
-def add_long_entry(tex: str, section: str, entry: dict) -> str:
+def add_long_entry(
+    tex: str, section: str, entry: dict, language: str = DEFAULT_LANGUAGE
+) -> str:
     keys = LONG_ENTRY_KEYS[section]
     args = []
     for key in keys:
         match key:
             case "duration":
-                args.append(format_duration(entry[key]))
+                args.append(format_duration(entry[key], language))
             case "description":
                 args.append(format_description(entry[key]))
             case _:
-                args.append(entry[key])
+                args.append(escape_latex(entry[key]))
     tex = add_to(tex, f"{section}entry", *args)
 
     return tex
 
 
-def add_short_entry(tex: str, section: str, entry: dict) -> str:
+def add_short_entry(
+    tex: str, section: str, entry: dict, language: str = DEFAULT_LANGUAGE
+) -> str:
     keys = SHORT_ENTRY_KEYS[section]
     args = []
     for key in keys:
@@ -46,7 +52,7 @@ def add_short_entry(tex: str, section: str, entry: dict) -> str:
             case "skills":
                 args.append(format_skills(entry[key]))
             case _:
-                args.append(entry[key])
+                args.append(escape_latex(entry[key]))
     tex = add_to(tex, f"{section}entry", *args)
     return tex
 
@@ -64,12 +70,14 @@ def build_user_info(user: dict) -> str:
     return tex
 
 
-def build_section(name: str, entries: list[dict]) -> str:
+def build_section(
+    name: str, entries: list[dict], language: str = DEFAULT_LANGUAGE
+) -> str:
     add_entry = add_long_entry if name in LONG_ENTRY_KEYS else add_short_entry
     tex = ""
     for entry in entries:
-        tex = add_entry(tex, name, entry)
-    return create_section(name.capitalize(), tex)
+        tex = add_entry(tex, name, entry, language)
+    return create_section(name, SECTION_TITLES[language][name], tex)
 
 
 def build_resume(data: dict) -> dict[str, str]:
@@ -80,13 +88,15 @@ def build_resume(data: dict) -> dict[str, str]:
 
     ensure_pandoc_available()
 
+    language = data.get("language", DEFAULT_LANGUAGE)
+
     files = {"user-info.tex": build_user_info(data["user"])}
 
     sections_tex = ""
     for section in DEFAULT_SECTIONS_ORDER:
-        if section not in data:
+        if not data.get(section):
             continue
-        files[f"{section}.tex"] = build_section(section, data[section])
+        files[f"{section}.tex"] = build_section(section, data[section], language)
         sections_tex = add_to(sections_tex, "input", section)
 
     files["main.tex"] = RESUME_TEMPLATE.replace(REPLACE_KEY, sections_tex)
