@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "vctr-dng", email = "94930828+vctr-dng@users.noreply.github.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
     "jsonschema>=4.26.0",
     "pypandoc>=1.17",
