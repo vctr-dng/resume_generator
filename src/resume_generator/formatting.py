@@ -1,8 +1,8 @@
-import calendar
-
 from urllib.parse import urlparse
 
 import pypandoc
+
+from resume_generator.constants import CURRENT_LABEL, DEFAULT_LANGUAGE, MONTH_ABBR
 
 
 def ensure_pandoc_available() -> None:
@@ -22,6 +22,24 @@ def is_url(value: str) -> bool:
         return False
 
 
+_LATEX_ESCAPES = {
+    "\\": r"\textbackslash{}",
+    "{": r"\{",
+    "}": r"\}",
+    "$": r"\$",
+    "&": r"\&",
+    "#": r"\#",
+    "_": r"\_",
+    "%": r"\%",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+
+
+def escape_latex(text: str) -> str:
+    return "".join(_LATEX_ESCAPES.get(char, char) for char in text)
+
+
 def process_value(value: str) -> str:
     if is_url(value):
         parse = urlparse(value)
@@ -37,7 +55,7 @@ def list_to_md(items: list[str]) -> str:
 
 
 def md_to_tex(md: str) -> str:
-    return pypandoc.convert_text(md, "latex", format="md")
+    return pypandoc.convert_text(md, "latex", format="markdown-smart")
 
 
 def format_description(description: list[str]) -> str:
@@ -45,14 +63,20 @@ def format_description(description: list[str]) -> str:
     return md_to_tex(md_description)
 
 
-def format_duration(duration: dict) -> str:
-    start = duration["start_date"]
-    end = duration["end_date"]
-    start_month = calendar.month_abbr[start["month"]]
-    end_month = calendar.month_abbr[end["month"]]
+def _format_date(date: dict | str, language: str = DEFAULT_LANGUAGE) -> str:
+    if date == "Current":
+        return CURRENT_LABEL[language]
+    if "month" in date:
+        return f"{MONTH_ABBR[language][date['month']]} {date['year']}"
+    return str(date["year"])
 
-    return f"{start_month} {start['year']} -- {end_month} {end['year']}"
+
+def format_duration(duration: dict, language: str = DEFAULT_LANGUAGE) -> str:
+    start = _format_date(duration["start_date"], language)
+    end = _format_date(duration["end_date"], language)
+
+    return f"{start} -- {end}"
 
 
 def format_skills(skills: list[str]) -> str:
-    return ", ".join([f"{skill}" for skill in skills])
+    return ", ".join([escape_latex(skill) for skill in skills])
