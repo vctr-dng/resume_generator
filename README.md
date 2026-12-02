@@ -29,6 +29,10 @@ Create a JSON file describing your resume, following the
 The schema defines five top-level sections: `user`, `experience`,`education`,
 `projects`, and `skills`.
 
+The `experience`, `projects`, `education`, and `skills` sections are rendered in
+the order their keys appear in your JSON or JSONC file. Reorder those keys to
+change the layout. Sections with empty arrays are skipped.
+
 Generate the resume:
 
 ```bash
