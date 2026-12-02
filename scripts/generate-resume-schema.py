@@ -197,7 +197,7 @@ for section in section_schemas.values():
 section_schemas["user"]["required"] = ["name"]
 
 # genson can't express unions (object-with-full-date OR object-with-year-only
-# OR the literal string "Current"); hand-patch each generated date node with
+# OR the literal string "Present" (or legacy "Current")); hand-patch each generated date node with
 # an explicit oneOf, mirroring the "user" required-key patch above.
 date_oneof = {
     "oneOf": [
@@ -216,7 +216,7 @@ date_oneof = {
             "required": ["year"],
             "additionalProperties": False,
         },
-        {"const": "Current"},
+        {"enum": ["Present", "Current"]},
     ]
 }
 
@@ -238,7 +238,7 @@ resume_schema = {
 
 # genson never sees this key (no sample data has it), so it's hand-patched in
 # too: an optional top-level language selector, defaulting to English when
-# absent, that controls how dates are rendered (month names, "Current").
+# absent, that controls how dates are rendered (month names, "Present").
 resume_schema["properties"]["language"] = {"enum": ["en", "fr"]}
 
 # print(json.dumps(resume_schema, indent=4))

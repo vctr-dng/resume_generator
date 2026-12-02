@@ -5,6 +5,16 @@
 \RequirePackage{blindtext}
 \RequirePackage[nopar]{kantlipsum}
 
+% Legacy T1/psnfss fonts extract U+00B2 as "š"; use a real superscript 2.
+\newunicodechar{²}{\textsuperscript{2}}
+
+% Disable hyphenation
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+\righthyphenmin=62
+\lefthyphenmin=62
+
 \input{user-info.tex}
 
 \begin{document}

@@ -101,7 +101,10 @@
                                         "additionalProperties": false
                                     },
                                     {
-                                        "const": "Current"
+                                        "enum": [
+                                            "Present",
+                                            "Current"
+                                        ]
                                     }
                                 ]
                             },
@@ -149,7 +152,10 @@
                                         "additionalProperties": false
                                     },
                                     {
-                                        "const": "Current"
+                                        "enum": [
+                                            "Present",
+                                            "Current"
+                                        ]
                                     }
                                 ]
                             }
@@ -236,7 +242,10 @@
                                         "additionalProperties": false
                                     },
                                     {
-                                        "const": "Current"
+                                        "enum": [
+                                            "Present",
+                                            "Current"
+                                        ]
                                     }
                                 ]
                             },
@@ -284,7 +293,10 @@
                                         "additionalProperties": false
                                     },
                                     {
-                                        "const": "Current"
+                                        "enum": [
+                                            "Present",
+                                            "Current"
+                                        ]
                                     }
                                 ]
                             }

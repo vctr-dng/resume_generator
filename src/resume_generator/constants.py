@@ -12,8 +12,6 @@ RESUME_TEMPLATE = files("resume_generator.data").joinpath("template.tex").read_t
 
 REPLACE_KEY = "%INSERT-SECTIONS%"
 
-DEFAULT_SECTIONS_ORDER = ["experience", "projects", "education", "skills"]
-
 LONG_ENTRY_KEYS: dict[str, list[str]] = {
     "experience": ["company", "location", "role", "duration", "description"],
     "education": ["university", "location", "degree", "duration", "description"],
@@ -59,7 +57,7 @@ MONTH_ABBR: dict[str, list[str]] = {
     ],
 }
 
-CURRENT_LABEL: dict[str, str] = {"en": "Current", "fr": "Présent"}
+CURRENT_LABEL: dict[str, str] = {"en": "Present", "fr": "Présent"}
 
 SECTION_TITLES: dict[str, dict[str, str]] = {
     "en": {

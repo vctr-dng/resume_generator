@@ -3,7 +3,6 @@ from pathlib import Path
 
 from resume_generator.constants import (
     DEFAULT_LANGUAGE,
-    DEFAULT_SECTIONS_ORDER,
     LONG_ENTRY_KEYS,
     REPLACE_KEY,
     RESUME_TEMPLATE,
@@ -93,10 +92,12 @@ def build_resume(data: dict) -> dict[str, str]:
     files = {"user-info.tex": build_user_info(data["user"])}
 
     sections_tex = ""
-    for section in DEFAULT_SECTIONS_ORDER:
-        if not data.get(section):
+    for section, entries in data.items():
+        if section not in LONG_ENTRY_KEYS and section not in SHORT_ENTRY_KEYS:
             continue
-        files[f"{section}.tex"] = build_section(section, data[section], language)
+        if not entries:
+            continue
+        files[f"{section}.tex"] = build_section(section, entries, language)
         sections_tex = add_to(sections_tex, "input", section)
 
     files["main.tex"] = RESUME_TEMPLATE.replace(REPLACE_KEY, sections_tex)
