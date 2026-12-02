@@ -59,7 +59,7 @@ MONTH_ABBR: dict[str, list[str]] = {
     ],
 }
 
-CURRENT_LABEL: dict[str, str] = {"en": "Current", "fr": "Présent"}
+CURRENT_LABEL: dict[str, str] = {"en": "Present", "fr": "Présent"}
 
 SECTION_TITLES: dict[str, dict[str, str]] = {
     "en": {

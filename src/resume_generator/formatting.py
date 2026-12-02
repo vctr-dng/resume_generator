@@ -64,7 +64,7 @@ def format_description(description: list[str]) -> str:
 
 
 def _format_date(date: dict | str, language: str = DEFAULT_LANGUAGE) -> str:
-    if date == "Current":
+    if date in ("Present", "Current"):
         return CURRENT_LABEL[language]
     if "month" in date:
         return f"{MONTH_ABBR[language][date['month']]} {date['year']}"
