@@ -191,8 +191,11 @@ footskip=\resume@footskip]{geometry}
 
 \newcommand{\allskills}{}
 \NewDocumentCommand{\skillsentry}{m m}{%
-  \appto{\allskills}{
-    #1 & #2 \\[\skillsrowsep]
+  \appto{\allskills}{%
+    \hangindent=\skillshangindent\relax
+    \hangafter=1\relax
+    \textbf{#1:} #2\par
+    \vspace{\skillsrowsep}%
   }
 }
 
@@ -234,8 +237,9 @@ footskip=\resume@footskip]{geometry}
 }
 
 \NewDocumentCommand{\insertskills}{}{%
-  \begin{tabularx}{\textwidth}{@{}l X@{}}
-    \allskills
-  \end{tabularx}
+  \begingroup
+  \setlength{\parindent}{0pt}%
+  \allskills
+  \endgroup
   \vspace{-\skillsrowsep}
 }
