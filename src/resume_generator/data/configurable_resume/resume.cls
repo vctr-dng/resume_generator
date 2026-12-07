@@ -229,10 +229,12 @@ footskip=\resume@footskip]{geometry}
     & #2 \\
     #3 & #4
   \end{tabularx}%
-  \par\vspace{\entrylisttopsepcompensation}\vspace{\entrylistpartopsepcompensation}%
-  \vspace{\entrytitlesep}%
-  #5
   \par
+  \ifblank{#5}{}{%
+    \vspace{\entrylisttopsepcompensation}\vspace{\entrylistpartopsepcompensation}%
+    \vspace{\entrytitlesep}%
+    #5\par
+  }%
   \vspace{\entryaftergap}%
 }
 
