@@ -205,10 +205,12 @@ footskip=\resume@footskip]{geometry}
     & #2 \\
     #3 & #4
   \end{tabularx}%
-  \par\vspace{\entrylisttopsepcompensation}\vspace{\entrylistpartopsepcompensation}%
-  \vspace{\entrytitlesep}%
-  #5
   \par
+  \ifblank{#5}{}{%
+    \vspace{\entrylisttopsepcompensation}\vspace{\entrylistpartopsepcompensation}%
+    \vspace{\entrytitlesep}%
+    #5\par
+  }%
   \vspace{\entryaftergap}%
 }
 
@@ -216,10 +218,12 @@ footskip=\resume@footskip]{geometry}
   \begin{tabularx}{\textwidth}{@{}X@{}}%
     \fontsize{\entrytitlefontsize}{\entrytitlebaselineskip}\selectfont\textbf{#1}
   \end{tabularx}%
-  \par\vspace{\entrylisttopsepcompensation}\vspace{\entrylistpartopsepcompensation}%
-  \vspace{\entrytitlesep}%
-  #2
   \par
+  \ifblank{#2}{}{%
+    \vspace{\entrylisttopsepcompensation}\vspace{\entrylistpartopsepcompensation}%
+    \vspace{\entrytitlesep}%
+    #2\par
+  }%
   \vspace{\entryaftergap}%
 }
 
